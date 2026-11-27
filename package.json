@@ -8,7 +8,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "build:bridge": "pyinstaller --onefile --noconsole --distpath bin bridge/osk_bridge.py",
+    "build:bridge": "python -m PyInstaller --onefile --noconsole --distpath bin bridge/osk_bridge.py",
     "build": "electron-builder",
     "build:all": "npm run build:bridge && npm run build"
   },

@@ -47,7 +47,7 @@ Interface estilo console para transformar o PC conectado à TV em uma central de
 ### Rodando em modo de desenvolvimento
 
 ```bash
-git clone [https://github.com/SEU-USUARIO/hyperion-aether.git](https://github.com/SEU-USUARIO/hyperion-aether.git)
+git clone https://github.com/helenahsr/hyperion-aether.git
 cd hyperion-aether
 npm install
 npm start
