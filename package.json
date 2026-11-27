@@ -1,0 +1,42 @@
+{
+  "name": "hyperion-aether",
+  "version": "1.0.0",
+  "description": "Interface estilo console para PC na TV com suporte completo a controle",
+  "license": "ISC",
+  "author": "GalaxyHG",
+  "type": "commonjs",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:bridge": "pyinstaller --onefile --noconsole --distpath bin bridge/osk_bridge.py",
+    "build": "electron-builder",
+    "build:all": "npm run build:bridge && npm run build"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.hyperionaether.app",
+    "productName": "Hyperion Aether",
+    "files": [
+      "src/**/*",
+      "assets/icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/osk_bridge.exe",
+        "to": "osk_bridge.exe"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Hyperion OSK</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      user-select: none;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .shell {
+      width: 100%;
+      height: 100%;
+      padding: 18px 22px 16px;
+      background: rgba(7, 11, 20, 0.94);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 32px rgba(56, 189, 248, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #f8fafc;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+
+    .mode-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .row.actions {
+      grid-template-columns: 1.4fr 1.4fr 3.4fr 1.8fr 2fr;
+    }
+
+    .key {
+      height: 100%;
+      background: rgba(24, 36, 60, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .key.action {
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+    }
+
+    .key.enter {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    .key.active {
+      background: #38bdf8;
+      color: #070b14;
+      border-color: #e0f2fe;
+      transform: scale(1.07);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+      z-index: 2;
+    }
+
+    .hints {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.78rem;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .hint-group {
+      display: flex;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      margin-right: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+
+    .badge.a { background: #22c55e; color: #052e16; }
+    .badge.b { background: #ef4444; color: #fff; }
+    .badge.x { background: #3b82f6; color: #fff; }
+    .badge.y { background: #f59e0b; color: #1c1917; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <span class="title">Teclado</span>
+      <span class="mode-tag" id="modeTag">minúsculas</span>
+    </div>
+
+    <div class="rows" id="rows"></div>
+
+    <div class="hints">
+      <div class="hint-group">
+        <span><span class="badge a">A</span> Digitar</span>
+        <span><span class="badge x">X</span> Apagar</span>
+        <span><span class="badge y">Y</span> Espaço</span>
+        <span><span class="badge">LB</span> Shift</span>
+        <span><span class="badge">RB</span> !@#</span>
+        <span><span class="badge">Start</span> Enter</span>
+      </div>
+      <span><span class="badge b">B</span> Fechar</span>
+    </div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    const LAYOUTS = {
+      lower: [
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+        ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+        ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '@'],
+        ['z', 'x', 'c', 'v', 'b', 'n', 'm', '.', '-', '_'],
+        [
+          { label: 'SHIFT', action: 'SHIFT' },
+          { label: '!@#', action: 'SYMBOLS' },
+          { label: 'ESPAÇO', action: 'SPACE' },
+          { label: 'APAGAR', action: 'BACKSPACE' },
+          { label: 'ENTER', action: 'ENTER', cls: 'enter' }
+        ]
+      ],
+      upper: [
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', '@'],
+        ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '.', '-', '_'],
+        [
+          { label: 'shift', action: 'SHIFT' },
+          { label: '!@#', action: 'SYMBOLS' },
+          { label: 'ESPAÇO', action: 'SPACE' },
+          { label: 'APAGAR', action: 'BACKSPACE' },
+          { label: 'ENTER', action: 'ENTER', cls: 'enter' }
+        ]
+      ],
+      symbols: [
+        ['!', '@', '#', '$', '%', '¨', '&', '*', '(', ')'],
+        ['-', '_', '=', '+', '[', ']', '{', '}', '/', '\\'],
+        [';', "'", ':', '"', '<', '>', '?', ',', '.', '~'],
+        ['^', '`', '|', 'ç', 'Ç', 'á', 'é', 'í', 'ó', 'ú'],
+        [
+          { label: 'ABC', action: 'UPPER' },
+          { label: 'abc', action: 'LOWER' },
+          { label: 'ESPAÇO', action: 'SPACE' },
+          { label: 'APAGAR', action: 'BACKSPACE' },
+          { label: 'ENTER', action: 'ENTER', cls: 'enter' }
+        ]
+      ]
+    };
+
+    const MODE_LABELS = {
+      lower: 'minúsculas',
+      upper: 'MAIÚSCULAS',
+      symbols: 'SÍMBOLOS'
+    };
+
+    const rowsEl = document.getElementById('rows');
+    const modeTag = document.getElementById('modeTag');
+
+    let mode = 'lower';
+    let curRow = 1;
+    let curCol = 0;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function clickSound(freq = 440, dur = 0.035) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + dur);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+
+    function render() {
+      const grid = LAYOUTS[mode];
+      modeTag.textContent = MODE_LABELS[mode];
+      rowsEl.innerHTML = '';
+
+      grid.forEach((rowItems, rIdx) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = rIdx === 4 ? 'row actions' : 'row';
+
+        rowItems.forEach((item, cIdx) => {
+          const isObj = typeof item === 'object';
+          const btn = document.createElement('div');
+          btn.className = 'key';
+          if (isObj) btn.classList.add('action');
+          if (isObj && item.cls) btn.classList.add(item.cls);
+          if (rIdx === curRow && cIdx === curCol) btn.classList.add('active');
+
+          btn.textContent = isObj ? item.label : item;
+          btn.addEventListener('click', () => {
+            curRow = rIdx;
+            curCol = cIdx;
+            render();
+            triggerItem(item);
+          });
+
+          rowDiv.appendChild(btn);
+        });
+
+        rowsEl.appendChild(rowDiv);
+      });
+    }
+
+    function triggerItem(item) {
+      if (typeof item === 'string') {
+        clickSound(620, 0.045);
+        ipcRenderer.send('osk-type', { kind: 'char', value: item });
+        return;
+      }
+
+      clickSound(520, 0.05);
+      if (item.action === 'SHIFT') {
+        mode = mode === 'lower' ? 'upper' : 'lower';
+        render();
+      } else if (item.action === 'SYMBOLS') {
+        mode = 'symbols';
+        render();
+      } else if (item.action === 'LOWER') {
+        mode = 'lower';
+        render();
+      } else if (item.action === 'UPPER') {
+        mode = 'upper';
+        render();
+      } else {
+        ipcRenderer.send('osk-type', { kind: 'vk', value: item.action });
+      }
+    }
+
+    ipcRenderer.on('osk-nav', (event, cmd) => {
+      const grid = LAYOUTS[mode];
+
+      if (cmd === 'RIGHT') {
+        curCol = (curCol + 1) % grid[curRow].length;
+        clickSound(360);
+        render();
+      } else if (cmd === 'LEFT') {
+        curCol = (curCol - 1 + grid[curRow].length) % grid[curRow].length;
+        clickSound(360);
+        render();
+      } else if (cmd === 'DOWN') {
+        const prevLen = grid[curRow].length;
+        curRow = (curRow + 1) % grid.length;
+        const nextLen = grid[curRow].length;
+        if (prevLen !== nextLen) {
+          curCol = Math.min(nextLen - 1, Math.floor((curCol / prevLen) * nextLen));
+        }
+        clickSound(360);
+        render();
+      } else if (cmd === 'UP') {
+        const prevLen = grid[curRow].length;
+        curRow = (curRow - 1 + grid.length) % grid.length;
+        const nextLen = grid[curRow].length;
+        if (prevLen !== nextLen) {
+          curCol = Math.min(nextLen - 1, Math.floor((curCol / prevLen) * nextLen));
+        }
+        clickSound(360);
+        render();
+      } else if (cmd === 'A') {
+        triggerItem(grid[curRow][curCol]);
+      } else if (cmd === 'X') {
+        clickSound(280);
+        ipcRenderer.send('osk-type', { kind: 'vk', value: 'BACKSPACE' });
+      } else if (cmd === 'Y') {
+        clickSound(480);
+        ipcRenderer.send('osk-type', { kind: 'vk', value: 'SPACE' });
+      } else if (cmd === 'LB') {
+        mode = mode === 'upper' ? 'lower' : 'upper';
+        clickSound(500);
+        render();
+      } else if (cmd === 'RB') {
+        mode = mode === 'symbols' ? 'lower' : 'symbols';
+        clickSound(500);
+        render();
+      } else if (cmd === 'START') {
+        clickSound(680, 0.07);
+        ipcRenderer.send('osk-type', { kind: 'vk', value: 'ENTER' });
+      } else if (cmd === 'B') {
+        ipcRenderer.send('osk-close');
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
