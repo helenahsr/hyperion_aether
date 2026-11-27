@@ -32,7 +32,7 @@ Interface estilo console para transformar o PC conectado à TV em uma central de
 
 ## Instalação (Windows)
 
-1. Acesse a aba **[Releases](https://github.com/SEU-USUARIO/hyperion-aether/releases)** e baixe o instalador `Hyperion Aether Setup.exe`.
+1. Acesse a aba **[Releases](https://github.com/helenahsr/hyperion_aether/releases)** e baixe o instalador `Hyperion Aether Setup.exe`.
 2. Execute o instalador.
    > **Aviso do Windows SmartScreen:** como o executável é de código aberto e não possui certificado digital comercial, o Windows pode exibir a tela *"O Windows protegeu o computador"*. Clique em **Mais informações** → **Executar assim mesmo**.
 3. O aplicativo já inclui o bridge de controle embutido — não é necessário instalar Node.js nem Python.
@@ -47,7 +47,7 @@ Interface estilo console para transformar o PC conectado à TV em uma central de
 ### Rodando em modo de desenvolvimento
 
 ```bash
-git clone https://github.com/helenahsr/hyperion-aether.git
+git clone https://github.com/helenahsr/hyperion_aether.git
 cd hyperion-aether
 npm install
 npm start
