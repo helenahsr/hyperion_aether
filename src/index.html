@@ -1103,7 +1103,7 @@
       'Jogo / App': 'Jogos'
     };
 
-    const TV_USER_AGENT = 'Mozilla/5.0 (SMART-TV; Linux; Tizen 5.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/2.2 Chrome/63.0.3239.84 TV Safari/537.36';
+    const TV_USER_AGENT = 'Mozilla/5.0 (PS4; Leanback Shell) Cobalt/26.android.1.1036236-gold (unlike Gecko) v8/11.4.183.40-jit gles Starboard/17';
     const DEFAULT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>`;
 
     const DEFAULT_APPS = [
@@ -1896,8 +1896,16 @@
         let changed = false;
         userApps = saved.map(item => {
           const normalized = normalizeCategory(item.category);
+          let updated = { ...item, category: normalized };
+
           if (normalized !== item.category) changed = true;
-          return { ...item, category: normalized };
+
+          if (updated.userAgent && updated.userAgent.includes('Tizen 5.0')) {
+            updated.userAgent = TV_USER_AGENT;
+            changed = true;
+          }
+
+          return updated;
         });
         if (changed) await ipcRenderer.invoke('save-apps', userApps);
       } else {
